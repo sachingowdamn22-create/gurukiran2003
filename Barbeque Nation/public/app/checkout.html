@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Checkout — Flame & Feast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/></head>
+<body>
+<div id="nav"></div>
+<section class="page-hero"><div class="container"><h1><span class="gold">Checkout</span></h1></div></section>
+<section class="section">
+  <div class="container" id="wrap"></div>
+</section>
+<div id="footer"></div>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+boot('');
+const wrap=document.getElementById('wrap');
+const cart=Store.cart();
+if(!cart.length){wrap.innerHTML=`<div class="empty-state"><div class="icon">🛒</div><p>Your cart is empty.</p><a href="menu.html" class="btn btn-primary" style="margin-top:14px">Browse Menu</a></div>`}
+else if(!requireAuth()){} 
+else{
+  const u=Store.currentUser();
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const tax=Math.round(sub*0.05); const fee=49; const total=sub+tax+fee;
+  let payMethod='UPI';
+  wrap.innerHTML=`
+    <div class="cart-grid">
+      <form class="glass" id="checkoutForm" style="padding:28px">
+        <h3 style="margin-bottom:18px">Customer Details</h3>
+        <div class="form-row">
+          <div class="form-group"><label>Name</label><input name="name" value="${u.name}"/></div>
+          <div class="form-group"><label>Phone</label><input name="phone" value="${u.phone||''}"/></div>
+        </div>
+        <div class="form-group"><label>Email</label><input name="email" type="email" value="${u.email}"/></div>
+        <div class="form-group"><label>Order Type</label>
+          <select name="type" id="orderType"><option>Delivery</option><option>Dine-in</option></select>
+        </div>
+        <div class="form-group" id="addrWrap"><label>Delivery Address</label><textarea name="address" rows="2" placeholder="House #, Street, City"></textarea></div>
+        <h3 style="margin:24px 0 12px">Payment Method</h3>
+        <div class="pay-methods" id="payMethods">
+          ${['UPI','Card','Wallet','Cash on Delivery'].map((p,i)=>`<div class="pay-method ${i===0?'selected':''}" data-m="${p}"><div class="icon">${['📱','💳','👛','💵'][i]}</div><h4>${p}</h4></div>`).join('')}
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top:18px">Place Order — ₹${total}</button>
+      </form>
+      <div class="glass summary">
+        <h3>Order Summary</h3>
+        ${cart.map(i=>`<div class="line"><span>${i.name} × ${i.qty}</span><span>₹${i.price*i.qty}</span></div>`).join('')}
+        <div class="line"><span>Taxes (5%)</span><span>₹${tax}</span></div>
+        <div class="line"><span>Delivery</span><span>₹${fee}</span></div>
+        <div class="line total"><span>Total</span><span>₹${total}</span></div>
+      </div>
+    </div>`;
+  const pmEl=document.getElementById('payMethods');
+  pmEl.addEventListener('click',e=>{const c=e.target.closest('.pay-method');if(!c)return;pmEl.querySelectorAll('.pay-method').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');payMethod=c.dataset.m});
+  document.getElementById('orderType').addEventListener('change',e=>{document.getElementById('addrWrap').style.display=e.target.value==='Delivery'?'block':'none'});
+  document.getElementById('checkoutForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target));
+    const order={
+      id:'ORD'+Date.now().toString().slice(-8),
+      userId:u.id, userName:u.name,
+      items:cart, subtotal:sub, tax, fee, total,
+      ...data, paymentMethod:payMethod,
+      status:'Pending',
+      txnId:'TXN'+Math.random().toString(36).slice(2,12).toUpperCase(),
+      createdAt:new Date().toISOString()
+    };
+    const all=Store.orders();all.unshift(order);Store.saveOrders(all);
+    Store.saveCart([]);
+    sessionStorage.setItem('ff_last_order',JSON.stringify(order));
+    location.href='order-confirm.html';
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Cart — Flame & Feast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/></head>
+<body>
+<div id="nav"></div>
+<section class="page-hero"><div class="container"><h1>Your <span class="gold">Cart</span></h1></div></section>
+<section class="section"><div class="container" id="cartWrap"></div></section>
+<div id="footer"></div>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+boot('cart.html');
+function render(){
+  const cart = Store.cart();
+  const wrap = document.getElementById('cartWrap');
+  if(!cart.length){wrap.innerHTML=`<div class="empty-state"><div class="icon">🛒</div><h3>Your cart is empty</h3><p>Add some smoky goodness from our menu.</p><a href="menu.html" class="btn btn-primary" style="margin-top:18px">Browse Menu</a></div>`;return}
+  const sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const tax = Math.round(sub*0.05);
+  const total = sub + tax + 49;
+  wrap.innerHTML = `
+    <div class="cart-grid">
+      <div class="glass" style="padding:8px 20px">
+        ${cart.map(i=>`
+          <div class="cart-item">
+            <div class="thumb" style="background-image:url('${i.img}')"></div>
+            <div><h4>${i.name}</h4><div class="item-price">₹${i.price}</div>
+              <div class="qty"><button onclick="upd(${i.id},-1)">−</button><span>${i.qty}</span><button onclick="upd(${i.id},1)">+</button></div>
+            </div>
+            <button class="remove" onclick="rm(${i.id})">✕</button>
+          </div>`).join('')}
+      </div>
+      <div class="glass summary">
+        <h3>Order Summary</h3>
+        <div class="line"><span>Subtotal</span><span>₹${sub}</span></div>
+        <div class="line"><span>Taxes (5%)</span><span>₹${tax}</span></div>
+        <div class="line"><span>Delivery</span><span>₹49</span></div>
+        <div class="line total"><span>Total</span><span>₹${total}</span></div>
+        <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:18px">Proceed to Checkout</a>
+        <a href="menu.html" class="btn btn-ghost btn-block" style="margin-top:10px">Add more items</a>
+      </div>
+    </div>`;
+}
+function upd(id,delta){const c=Store.cart();const it=c.find(x=>x.id===id);if(!it)return;it.qty+=delta;if(it.qty<=0)return rm(id);Store.saveCart(c);render()}
+function rm(id){Store.saveCart(Store.cart().filter(x=>x.id!==id));toast('Item removed');render()}
+window.upd=upd;window.rm=rm;render();
+</script>
+</body></html>

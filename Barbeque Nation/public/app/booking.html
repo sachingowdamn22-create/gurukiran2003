@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Book a Table — Flame & Feast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/></head>
+<body>
+<div id="nav"></div>
+<section class="page-hero"><div class="container"><h1>Reserve a <span class="gold">Table</span></h1><p>Pick your city, date, and time — we'll handle the rest.</p></div></section>
+<section class="section">
+  <div class="container">
+    <form class="glass booking-form" id="bookForm" novalidate>
+      <div class="form-row">
+        <div class="form-group"><label>Location</label><select name="location" id="loc"></select></div>
+        <div class="form-group"><label>Number of Guests</label><select name="guests"><option>2</option><option>4</option><option>6</option><option>8</option><option>10</option><option>12+</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input name="date" type="date" id="date"/><div class="err">Please select a future date.</div></div>
+        <div class="form-group"><label>Time Slot</label><select name="time" id="time"></select></div>
+      </div>
+      <div class="form-group"><label>Special Requests (optional)</label><textarea name="notes" rows="3" placeholder="Birthday, dietary needs, seating preference…"></textarea></div>
+      <button class="btn btn-primary btn-block">Confirm Booking</button>
+    </form>
+  </div>
+</section>
+<div id="footer"></div>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+boot('booking.html');
+document.getElementById('loc').innerHTML = LOCATIONS.map(l=>`<option>${l}</option>`).join('');
+document.getElementById('time').innerHTML = TIME_SLOTS.map(t=>`<option>${t}</option>`).join('');
+const today=new Date().toISOString().split('T')[0];
+const dateEl=document.getElementById('date'); dateEl.min=today; dateEl.value=today;
+
+document.getElementById('bookForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!requireAuth()) return;
+  const data = Object.fromEntries(new FormData(e.target));
+  const g = e.target.date.closest('.form-group');
+  if(data.date < today){g.classList.add('has-err');return} g.classList.remove('has-err');
+  const user=Store.currentUser();
+  const booking={id:'BK'+Date.now().toString().slice(-8),userId:user.id,userName:user.name,...data,createdAt:new Date().toISOString(),status:'Confirmed'};
+  const all=Store.bookings();all.unshift(booking);Store.saveBookings(all);
+  sessionStorage.setItem('ff_last_booking',JSON.stringify(booking));
+  location.href='booking-confirm.html';
+});
+</script>
+</body></html>

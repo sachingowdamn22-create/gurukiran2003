@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard — Flame & Feast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/></head>
+<body>
+<div id="nav"></div>
+<section class="page-hero"><div class="container"><h1>My <span class="gold">Dashboard</span></h1></div></section>
+<section class="section"><div class="container" id="wrap"></div></section>
+<div id="footer"></div>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+boot('dashboard.html');
+if(!requireAuth()){} else {
+  const u=Store.currentUser();
+  const wrap=document.getElementById('wrap');
+  wrap.innerHTML=`
+    <div class="dash-grid">
+      <div class="glass dash-side">
+        <button data-t="profile" class="active">👤 Profile</button>
+        <button data-t="bookings">📅 Bookings</button>
+        <button data-t="orders">🍔 Orders</button>
+        <button data-t="edit">✏️ Edit Profile</button>
+      </div>
+      <div class="glass dash-content">
+        <div class="dash-section active" id="s-profile">
+          <h2>Welcome, <span class="gold">${u.name.split(' ')[0]}</span></h2>
+          <p style="color:var(--muted);margin:8px 0 24px">Manage your account, bookings & orders.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:18px">
+            <div class="glass" style="padding:18px"><small style="color:var(--muted)">Name</small><h3 style="margin-top:4px">${u.name}</h3></div>
+            <div class="glass" style="padding:18px"><small style="color:var(--muted)">Email</small><h3 style="margin-top:4px;font-size:1rem">${u.email}</h3></div>
+            <div class="glass" style="padding:18px"><small style="color:var(--muted)">Phone</small><h3 style="margin-top:4px">${u.phone||'—'}</h3></div>
+            <div class="glass" style="padding:18px"><small style="color:var(--muted)">Role</small><h3 style="margin-top:4px;text-transform:capitalize">${u.role||'user'}</h3></div>
+          </div>
+        </div>
+        <div class="dash-section" id="s-bookings"><h2>My Bookings</h2><div id="bk"></div></div>
+        <div class="dash-section" id="s-orders"><h2>My Orders</h2><div id="od"></div></div>
+        <div class="dash-section" id="s-edit">
+          <h2>Edit Profile</h2>
+          <form id="editForm" style="max-width:480px;margin-top:18px">
+            <div class="form-group"><label>Name</label><input name="name" value="${u.name}"/></div>
+            <div class="form-group"><label>Email</label><input name="email" type="email" value="${u.email}"/></div>
+            <div class="form-group"><label>Phone</label><input name="phone" value="${u.phone||''}"/></div>
+            <div class="form-group"><label>New Password (leave blank to keep)</label><input name="password" type="password" placeholder="••••••"/></div>
+            <button class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>`;
+
+  document.querySelectorAll('.dash-side button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.dash-side button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.dash-section').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('s-'+b.dataset.t).classList.add('active');
+  }));
+
+  const my = arr=>arr.filter(x=>x.userId===u.id);
+  const bk=my(Store.bookings()); const od=my(Store.orders());
+  document.getElementById('bk').innerHTML = bk.length
+    ? `<table><thead><tr><th>ID</th><th>Location</th><th>Date</th><th>Time</th><th>Guests</th><th>Status</th></tr></thead><tbody>${bk.map(b=>`<tr><td>${b.id}</td><td>${b.location}</td><td>${b.date}</td><td>${b.time}</td><td>${b.guests}</td><td><span class="status ready">${b.status}</span></td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty-state"><div class="icon">📅</div><p>No bookings yet.</p><a href="booking.html" class="btn btn-primary" style="margin-top:12px">Book a Table</a></div>`;
+  document.getElementById('od').innerHTML = od.length
+    ? `<table><thead><tr><th>ID</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody>${od.map(o=>`<tr><td>${o.id}</td><td>${o.items.reduce((s,i)=>s+i.qty,0)}</td><td>₹${o.total}</td><td>${o.paymentMethod}</td><td><span class="status ${o.status.toLowerCase()}">${o.status}</span></td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty-state"><div class="icon">🍽</div><p>No orders yet.</p><a href="menu.html" class="btn btn-primary" style="margin-top:12px">Browse Menu</a></div>`;
+
+  document.getElementById('editForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target));
+    const users=Store.users(); const idx=users.findIndex(x=>x.id===u.id);
+    if(idx<0) return;
+    users[idx]={...users[idx], name:data.name, email:data.email, phone:data.phone, ...(data.password?{password:data.password}:{})};
+    Store.saveUsers(users);
+    Store.setCurrentUser({id:users[idx].id,name:users[idx].name,email:users[idx].email,phone:users[idx].phone,role:users[idx].role});
+    toast('Profile updated!','success');
+    setTimeout(()=>location.reload(),700);
+  });
+}
+</script>
+</body></html>

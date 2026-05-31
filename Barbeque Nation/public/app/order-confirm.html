@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Order Confirmed — Flame & Feast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/></head>
+<body>
+<div id="nav"></div>
+<section class="section"><div class="container"><div class="glass confirm-card" id="cc"></div></div></section>
+<div id="footer"></div>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+boot('');
+const o=JSON.parse(sessionStorage.getItem('ff_last_order')||'null');
+const el=document.getElementById('cc');
+if(!o){el.innerHTML=`<h2>No order found</h2><a href="menu.html" class="btn btn-primary" style="margin-top:18px">Browse Menu</a>`}
+else{el.innerHTML=`
+  <div class="confirm-icon">✓</div>
+  <h2>Payment <span class="gold">Successful</span></h2>
+  <p style="color:var(--muted)">Thank you, ${o.userName.split(' ')[0]}! Your order is being prepared.</p>
+  <div class="txn">Transaction ID: ${o.txnId}</div>
+  <div style="text-align:left;margin:20px 0;color:var(--muted);font-size:.95rem">
+    <p><strong style="color:var(--text)">Order ID:</strong> ${o.id}</p>
+    <p><strong style="color:var(--text)">Items:</strong> ${o.items.reduce((s,i)=>s+i.qty,0)}</p>
+    <p><strong style="color:var(--text)">Total Paid:</strong> ₹${o.total}</p>
+    <p><strong style="color:var(--text)">Payment:</strong> ${o.paymentMethod}</p>
+    <p><strong style="color:var(--text)">Type:</strong> ${o.type}</p>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <a href="dashboard.html" class="btn btn-gold">My Orders</a>
+    <a href="menu.html" class="btn btn-ghost">Order Again</a>
+  </div>`}
+</script>
+</body></html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Barbeque Nation — India's Favourite Grill & Buffet Restaurant</title>
+<meta name="description" content="Experience the legendary live grills, lavish buffet spreads, and signature dishes at Barbeque Nation. Book tables, order online, and enjoy unforgettable dining experiences across India."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+
+<div class="loader-overlay" id="loader">
+    <div class="flame-loader">🔥</div>
+    <p>Preparing your Barbeque Nation experience…</p>
+</div>
+
+<div id="nav"></div>
+
+<section class="hero">
+  <div class="hero-inner container">
+    <span class="hero-tag">★ India's Favourite Grill Restaurant</span>
+    <h1>Live Grills.<br/><span class="accent">Unlimited Delights.</span></h1>
+    <p class="lead">
+      Experience the iconic Barbeque Nation tradition with live grills at your table,
+      unlimited starters, lavish buffets, and irresistible desserts.
+    </p>
+    <div class="hero-cta">
+      <a href="booking.html" class="btn btn-primary">Reserve a Table</a>
+      <a href="menu.html" class="btn btn-ghost">Explore Menu →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Exclusive <span class="gold">Offers</span></h2>
+    <p class="section-sub">Delicious deals crafted for every celebration.</p>
+    <div class="offers-grid">
+      <div class="glass offer-card">
+        <span class="badge">Weekday Special</span>
+        <h3>Lunch Buffet</h3>
+        <div class="price">₹699</div>
+        <p>Unlimited starters, buffet mains and desserts. Mon–Fri.</p>
+      </div>
+
+      <div class="glass offer-card">
+        <span class="badge">Family Feast</span>
+        <h3>Family Combo</h3>
+        <div class="price">₹1,499</div>
+        <p>Perfect dining experience for families and groups.</p>
+      </div>
+
+      <div class="glass offer-card">
+        <span class="badge">First Order</span>
+        <h3>20% Off</h3>
+        <div class="price">SAVE 20</div>
+        <p>Use code BBQ20 on your first online order.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:linear-gradient(180deg,#0a0a0a,#121212,#0a0a0a)">
+  <div class="container">
+    <h2 class="section-title">Popular <span class="gold">Dishes</span></h2>
+    <p class="section-sub">Customer favourites loved across India.</p>
+    <div class="dish-grid" id="popularDishes"></div>
+    <div style="text-align:center;margin-top:36px">
+      <a href="menu.html" class="btn btn-gold">View Full Menu</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Why <span class="gold">Barbeque Nation</span></h2>
+    <p class="section-sub">The ultimate grill-and-buffet experience.</p>
+
+    <div class="highlights">
+      <div class="glass highlight">
+        <div class="icon">🔥</div>
+        <h3>Live Grills</h3>
+        <p>Signature tabletop grills for a unique dining experience.</p>
+      </div>
+
+      <div class="glass highlight">
+        <div class="icon">🍢</div>
+        <h3>Unlimited Starters</h3>
+        <p>Enjoy endless servings of freshly grilled appetizers.</p>
+      </div>
+
+      <div class="glass highlight">
+        <div class="icon">👨‍🍳</div>
+        <h3>Expert Chefs</h3>
+        <p>Prepared by culinary experts using authentic recipes.</p>
+      </div>
+
+      <div class="glass highlight">
+        <div class="icon">🍰</div>
+        <h3>Grand Buffet</h3>
+        <p>Extensive buffet featuring mains, desserts and beverages.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:linear-gradient(180deg,#0a0a0a,#121212,#0a0a0a)">
+  <div class="container">
+    <h2 class="section-title">Guest <span class="gold">Reviews</span></h2>
+    <p class="section-sub">Memories shared by our valued guests.</p>
+
+    <div class="testimonials">
+      <div class="glass testi">
+        <div class="stars">★★★★★</div>
+        <p>"The live grill experience was amazing and the starters just kept coming!"</p>
+        <div class="who">
+          <div class="avatar">A</div>
+          <div>
+            <strong>Arjun Mehta</strong>
+            <small>Bengaluru</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass testi">
+        <div class="stars">★★★★★</div>
+        <p>"Excellent food, fantastic service, and a perfect place for family celebrations."</p>
+        <div class="who">
+          <div class="avatar">P</div>
+          <div>
+            <strong>Priya Sharma</strong>
+            <small>Mumbai</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass testi">
+        <div class="stars">★★★★★</div>
+        <p>"One of the best buffet experiences I've had. Highly recommended."</p>
+        <div class="who">
+          <div class="avatar">R</div>
+          <div>
+            <strong>Rohan Kapoor</strong>
+            <small>Delhi</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+  boot('index.html');
+
+  const pop = [2,5,7,10,13,6];
+
+  document.getElementById('popularDishes').innerHTML = pop.map(id=>{
+    const d = MENU.find(m=>m.id===id);
+
+    return `<div class="glass dish-card">
+      <div class="dish-img" style="background-image:url('${d.img}')">
+        <span class="veg ${d.veg?'v':'nv'}"></span>
+      </div>
+      <div class="dish-body">
+        <h3>${d.name}</h3>
+        <p class="desc">${d.desc}</p>
+        <div class="dish-foot">
+          <span class="dish-price">₹${d.price}</span>
+          <button class="btn btn-gold btn-sm" onclick="addToCart(${d.id})">Add +</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+</script>
+
+</body>
+</html>

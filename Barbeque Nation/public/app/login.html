@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Login — Flame & Feast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/></head>
+<body>
+<div id="nav"></div>
+<div class="auth-wrap">
+  <div class="glass auth-card">
+    <h2>Welcome <span class="gold">Back</span></h2>
+    <p class="sub">Sign in to continue your feast.</p>
+    <form id="loginForm" novalidate>
+      <div class="form-group"><label>Email</label><input name="email" type="email" placeholder="you@email.com"/><div class="err">Enter a valid email.</div></div>
+      <div class="form-group"><label>Password</label><input name="password" type="password" placeholder="Your password"/><div class="err">Password required.</div></div>
+      <button class="btn btn-primary btn-block">Sign In</button>
+    </form>
+    <p class="auth-switch">New here? <a href="register.html">Create an account</a></p>
+  </div>
+</div>
+<div id="footer"></div>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+boot('');
+document.getElementById('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target; const data=Object.fromEntries(new FormData(f));
+  let ok=true;
+  const set=(n,bad)=>{const g=f[n].closest('.form-group');g.classList.toggle('has-err',bad);if(bad)ok=false};
+  set('email',!/^\S+@\S+\.\S+$/.test(data.email||''));
+  set('password',!data.password);
+  if(!ok) return;
+  const user = Store.users().find(u=>u.email===data.email && u.password===data.password);
+  if(!user){toast('Invalid email or password');return}
+  Store.setCurrentUser({id:user.id,name:user.name,email:user.email,phone:user.phone,role:user.role||'user'});
+  toast('Welcome back, '+user.name.split(' ')[0]+'!','success');
+  setTimeout(()=>location.href='index.html',800);
+});
+</script>
+</body></html>

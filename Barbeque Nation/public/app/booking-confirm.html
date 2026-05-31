@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Booking Confirmed — Flame & Feast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"/></head>
+<body>
+<div id="nav"></div>
+<section class="section">
+  <div class="container">
+    <div class="glass confirm-card" id="cc"></div>
+  </div>
+</section>
+<div id="footer"></div>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+boot('');
+const b = JSON.parse(sessionStorage.getItem('ff_last_booking')||'null');
+const el=document.getElementById('cc');
+if(!b){el.innerHTML=`<h2>No booking found</h2><p class="sub">Make a reservation to see confirmation.</p><a href="booking.html" class="btn btn-primary" style="margin-top:20px">Book a Table</a>`}
+else{el.innerHTML=`
+  <div class="confirm-icon">✓</div>
+  <h2>Table <span class="gold">Reserved</span></h2>
+  <p style="color:var(--muted)">Looking forward to having you, ${b.userName.split(' ')[0]}!</p>
+  <div class="txn">Booking ID: ${b.id}</div>
+  <div style="text-align:left;margin:20px 0;color:var(--muted);font-size:.95rem">
+    <p><strong style="color:var(--text)">📍 Location:</strong> ${b.location}</p>
+    <p><strong style="color:var(--text)">📅 Date:</strong> ${b.date}</p>
+    <p><strong style="color:var(--text)">🕐 Time:</strong> ${b.time}</p>
+    <p><strong style="color:var(--text)">👥 Guests:</strong> ${b.guests}</p>
+    ${b.notes?`<p><strong style="color:var(--text)">📝 Notes:</strong> ${b.notes}</p>`:''}
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <a href="dashboard.html" class="btn btn-gold">View My Bookings</a>
+    <a href="index.html" class="btn btn-ghost">Home</a>
+  </div>`}
+</script>
+</body></html>
